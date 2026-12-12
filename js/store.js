@@ -456,6 +456,54 @@ function createSupabaseAdapter() {
     return await res.blob();
   }
 
+  async function ensureProfile(authUser, extra = {}) {
+    if (!authUser) return null;
+    const { data: existing } = await sb
+      .from("profiles")
+      .select("*")
+      .eq("id", authUser.id)
+      .maybeSingle();
+
+    if (existing) return mapProfile(existing);
+
+    const meta = authUser.user_metadata || {};
+    const name = (extra.name || meta.name || authUser.email?.split("@")[0] || "Lovebook User").trim();
+    const gender = extra.gender === "female" || meta.gender === "female" ? "female" : "male";
+    const allowMatching = extra.allowMatching !== false;
+    const avatar = defaultAvatar(name, gender);
+
+    const { data: created, error: insertErr } = await sb
+      .from("profiles")
+      .insert({
+        id: authUser.id,
+        name,
+        email: (authUser.email || extra.email || "").toLowerCase(),
+        gender,
+        avatar_url: avatar,
+        allow_matching: allowMatching,
+      })
+      .select()
+      .maybeSingle();
+
+    if (insertErr) {
+      console.warn("Profile insert warning:", insertErr.message);
+      // Re-fetch in case a concurrent request inserted it
+      const { data: retry } = await sb.from("profiles").select("*").eq("id", authUser.id).maybeSingle();
+      if (retry) return mapProfile(retry);
+      // Fallback in-memory profile so login never crashes with null
+      return {
+        id: authUser.id,
+        name,
+        email: authUser.email || "",
+        gender,
+        avatar,
+        allowMatching,
+      };
+    }
+
+    return mapProfile(created);
+  }
+
   return {
     isCloud: true,
 
@@ -463,15 +511,7 @@ function createSupabaseAdapter() {
       const { data: sessionData } = await sb.auth.getSession();
       const authUser = sessionData?.session?.user;
       if (!authUser) return null;
-
-      const { data: profile } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("id", authUser.id)
-        .maybeSingle();
-
-      if (profile) return mapProfile(profile);
-      return null;
+      return await ensureProfile(authUser);
     },
 
     async getAllUsers() {
@@ -480,10 +520,13 @@ function createSupabaseAdapter() {
 
     async signup({ name, email, password, gender, allowMatching = true }) {
       const cleanEmail = email.trim().toLowerCase();
+      const cleanName = name.trim();
+      const cleanGender = gender === "female" ? "female" : "male";
+
       const { data, error } = await sb.auth.signUp({
         email: cleanEmail,
         password,
-        options: { data: { name: name.trim(), gender } },
+        options: { data: { name: cleanName, gender: cleanGender } },
       });
       if (error) throw new Error(error.message);
 
@@ -492,22 +535,28 @@ function createSupabaseAdapter() {
         throw new Error("অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল কনফার্ম করে লগইন করুন।");
       }
 
-      const avatar = defaultAvatar(name, gender);
-      const { data: profile, error: profErr } = await sb
-        .from("profiles")
-        .upsert({
-          id: authUser.id,
-          name: name.trim(),
+      if (!data.session) {
+        // Try signing in immediately if signUp returned user without session
+        const { data: signInData } = await sb.auth.signInWithPassword({
           email: cleanEmail,
-          gender,
-          avatar_url: avatar,
-          allow_matching: allowMatching,
-        })
-        .select()
-        .single();
+          password,
+        });
+        if (signInData?.user) {
+          return await ensureProfile(signInData.user, {
+            name: cleanName,
+            email: cleanEmail,
+            gender: cleanGender,
+            allowMatching,
+          });
+        }
+      }
 
-      if (profErr) throw new Error(profErr.message);
-      return mapProfile(profile);
+      return await ensureProfile(authUser, {
+        name: cleanName,
+        email: cleanEmail,
+        gender: cleanGender,
+        allowMatching,
+      });
     },
 
     async login({ email, password }) {
@@ -517,13 +566,7 @@ function createSupabaseAdapter() {
       });
       if (error) throw new Error("ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।");
 
-      const { data: profile } = await sb
-        .from("profiles")
-        .select("*")
-        .eq("id", data.user.id)
-        .single();
-
-      return mapProfile(profile);
+      return await ensureProfile(data.user);
     },
 
     async switchDemoUser() {
