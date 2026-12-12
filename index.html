@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lovebook — AI Face Match Social</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" id="brandHome" role="button" tabindex="0">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21s-7.5-4.35-9.5-9.05C1.15 8.8 3.2 5 6.9 5c2.1 0 3.6 1.15 5.1 2.85C13.5 6.15 15 5 17.1 5c3.7 0 5.75 3.8 4.4 6.95C19.5 16.65 12 21 12 21z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">Lovebook</span>
+            <span class="mode-pill" id="modePill">Demo Mode</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs hidden" id="mainNav" aria-label="Main Navigation">
+          <button class="nav-btn active" data-tab="upload">
+            <span class="nav-icon">📸</span>
+            <span>ম্যাচ খুঁজুন</span>
+          </button>
+          <button class="nav-btn" data-tab="matches">
+            <span class="nav-icon">🔒</span>
+            <span>প্রাইভেট ম্যাচ</span>
+            <span class="badge hidden" id="matchesBadge">0</span>
+          </button>
+          <button class="nav-btn" data-tab="notifications">
+            <span class="nav-icon">🔔</span>
+            <span>নোটিফিকেশন</span>
+            <span class="badge hidden" id="notifBadge">0</span>
+          </button>
+          <button class="nav-btn" data-tab="feed">
+            <span class="nav-icon">🌍</span>
+            <span>পাবলিক ফিড</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions hidden" id="userActions">
+          <div class="demo-switcher" id="demoSwitcherWrap" title="ডেমো মোডে অন্য অ্যাকাউন্টে সুইচ করে নোটিফিকেশন ও অ্যাপ্রুভাল টেস্ট করুন">
+            <label for="demoAccountSelect" class="sr-only">Switch Demo Account</label>
+            <select id="demoAccountSelect" class="demo-select"></select>
+          </div>
+          <div class="user-chip" id="userChip">
+            <img id="headerAvatar" class="avatar-sm" alt="User avatar" />
+            <span id="headerName"></span>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="logoutBtn">লগআউট</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Main Content -->
+    <main class="container">
+      <!-- AUTH VIEW -->
+      <section id="authView" class="auth-section">
+        <div class="auth-hero">
+          <div class="hero-badge">✨ শুধুমাত্র ছবি • কোনো ভিডিও নয় • ১০০% প্রাইভেট ম্যাচ</div>
+          <h1>আপনার মুখের সাথে কার <span class="gradient-text">সবচেয়ে বেশি মিল</span>?</h1>
+          <p class="hero-sub">
+            আজকের দিনে আপলোড হওয়া ছবিগুলো AI দিয়ে স্ক্যান করে আপনার ফেসের সাথে সবচেয়ে কাছাকাছি ম্যাচ খুঁজে নিন।
+            ম্যাচটি শুধুমাত্র আপনার ও তার কাছেই প্রাইভেট থাকবে — দুজনের সম্মতি ছাড়া কখনোই পাবলিক হবে না।
+          </p>
+          <div class="feature-grid">
+            <div class="feature-card">
+              <div class="feature-emoji">🚫🎬</div>
+              <h3>শুধুমাত্র ছবি</h3>
+              <p>কোনো ভিডিও আপলোড করা যাবে না। কেবল স্পষ্ট পোর্ট্রেট ছবি।</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-emoji">🤖✨</div>
+              <h3>AI ফেস ম্যাচিং</h3>
+              <p>ব্রাউজারেই ১২৮-পয়েন্ট ফেস ভেক্টর স্ক্যান করে মিলের পার্সেন্টেজ দেখায়।</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-emoji">🔒🤝</div>
+              <h3>দুজনের সম্মতিতে পাবলিক</h3>
+              <p>ম্যাচ সম্পূর্ণ প্রাইভেট। দুজন রাজি হলেই কেবল পাবলিক ফিডে পোস্ট হবে।</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-card card">
+          <div class="auth-tabs">
+            <button class="auth-tab active" data-auth-mode="signup">নতুন অ্যাকাউন্ট</button>
+            <button class="auth-tab" data-auth-mode="login">লগইন</button>
+          </div>
+
+          <!-- Sign Up Form -->
+          <form id="signupForm" class="form">
+            <div class="form-group">
+              <label for="signupName">আপনার নাম</label>
+              <input id="signupName" type="text" placeholder="যেমন: আরিফুর রহমান" required />
+            </div>
+            <div class="form-group">
+              <label for="signupEmail">ইমেইল</label>
+              <input id="signupEmail" type="email" placeholder="arif@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="signupPassword">পাসওয়ার্ড</label>
+              <input id="signupPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর" minlength="6" required />
+            </div>
+            <div class="form-group">
+              <label>আপনার জেন্ডার</label>
+              <div class="gender-grid">
+                <label class="gender-option">
+                  <input type="radio" name="signupGender" value="male" checked />
+                  <span>👦 ছেলে (Male)</span>
+                </label>
+                <label class="gender-option">
+                  <input type="radio" name="signupGender" value="female" />
+                  <span>👧 মেয়ে (Female)</span>
+                </label>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="signupConsent" checked required />
+              <span>আমি সম্মত যে আমার আপলোড করা ছবি আজকের প্রাইভেট AI ফেস ম্যাচিংয়ে ব্যবহার হতে পারবে।</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Lovebook অ্যাকাউন্ট খুলুন</button>
+          </form>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="form hidden">
+            <div class="form-group">
+              <label for="loginEmail">ইমেইল</label>
+              <input id="loginEmail" type="email" placeholder="rafi@lovebook.demo" required />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">পাসওয়ার্ড</label>
+              <input id="loginPassword" type="password" placeholder="যেকোনো পাসওয়ার্ড (ডেমো)" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">লগইন করুন</button>
+            <div class="demo-hint">
+              <strong>ডেমো অ্যাকাউন্ট দিয়ে দ্রুত চেষ্টা করুন:</strong>
+              <div class="quick-demo-btns">
+                <button type="button" class="btn btn-outline btn-sm" data-quick-login="rafi@lovebook.demo">👦 রাফি (ছেলে)</button>
+                <button type="button" class="btn btn-outline btn-sm" data-quick-login="mim@lovebook.demo">👧 মিম (মেয়ে)</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- APP SHELL VIEWS -->
+      <section id="appView" class="hidden">
+        <!-- TAB 1: UPLOAD & MATCH -->
+        <div id="tab-upload" class="tab-panel">
+          <div class="panel-grid">
+            <div class="card upload-card">
+              <div class="card-header">
+                <div>
+                  <h2>আজকের ছবি আপলোড করুন</h2>
+                  <p class="muted">শুধুমাত্র ছবি (JPG, PNG, WebP) • ভিডিও সম্পূর্ণ নিষিদ্ধ</p>
+                </div>
+                <div class="ai-status" id="aiStatus">
+                  <span class="dot loading"></span>
+                  <span>AI মডেল লোড হচ্ছে...</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>কার সাথে ফেস ম্যাচিং করতে চান?</label>
+                <div class="gender-grid">
+                  <label class="gender-option">
+                    <input type="radio" name="targetGender" value="female" checked />
+                    <span>👧 মেয়ের সাথে ম্যাচ</span>
+                  </label>
+                  <label class="gender-option">
+                    <input type="radio" name="targetGender" value="male" />
+                    <span>👦 ছেলের সাথে বন্ধুত্ব</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" hidden />
+                <div class="dropzone-empty" id="dropzoneEmpty">
+                  <div class="dropzone-icon">🖼️</div>
+                  <p class="dropzone-title">আপনার স্পষ্ট মুখের ছবি এখানে ছাড়ুন বা ক্লিক করুন</p>
+                  <p class="muted">সর্বোচ্চ ৫ মেগাবাইট • JPG, PNG বা WebP (ভিডিও গ্রহণযোগ্য নয়)</p>
+                  <button type="button" class="btn btn-outline btn-sm" id="browseBtn">ছবি সিলেক্ট করুন</button>
+                </div>
+
+                <div class="preview-wrap hidden" id="previewWrap">
+                  <img id="previewImage" alt="Uploaded preview" />
+                  <div class="scan-overlay hidden" id="scanOverlay">
+                    <div class="scan-line"></div>
+                    <div class="scan-label" id="scanLabel">ফেস স্ক্যান হচ্ছে...</div>
+                  </div>
+                  <button type="button" class="btn-icon-remove" id="clearPhotoBtn" title="ছবি পরিবর্তন করুন">✕</button>
+                </div>
+              </div>
+
+              <div class="privacy-note">
+                <span>🔒</span>
+                <span>আপনার ম্যাচটি সম্পূর্ণ <strong>প্রাইভেট</strong> থাকবে। শুধু আপনি এবং ম্যাচ হওয়া ব্যক্তি এটি দেখতে পারবেন।</span>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full btn-lg" id="scanMatchBtn" disabled>
+                ✨ ফেস স্ক্যান করে ম্যাচ খুঁজুন
+              </button>
+            </div>
+
+            <!-- Live Match Result Panel -->
+            <div class="card result-card" id="resultCard">
+              <div class="empty-state" id="resultEmpty">
+                <div class="empty-emoji">💫</div>
+                <h3>আপনার প্রাইভেট ম্যাচ এখানে দেখাবে</h3>
+                <p class="muted">
+                  বাম পাশে আপনার একটি ছবি আপলোড করে “ফেস স্ক্যান করে ম্যাচ খুঁজুন” বাটনে ক্লিক করুন।
+                  আজকের দিনে আপলোড হওয়া ছবিগুলোর সাথে AI তুলনা করে সেরা ম্যাচ বের করবে।
+                </p>
+                <div class="today-stats" id="todayStats"></div>
+              </div>
+
+              <div class="match-result hidden" id="matchResultContent"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PRIVATE MATCHES -->
+        <div id="tab-matches" class="tab-panel hidden">
+          <div class="section-head">
+            <div>
+              <h2>🔒 আপনার প্রাইভেট ম্যাচ ও বন্ধুত্ব</h2>
+              <p class="muted">এই ম্যাচগুলো শুধু আপনি ও আপনার ম্যাচ পার্টনার দেখতে পারেন। দুজনের সম্মতিতে যেকোনো ম্যাচ পাবলিক ফিডে শেয়ার করতে পারবেন।</p>
+            </div>
+          </div>
+          <div id="privateMatchesList" class="matches-grid"></div>
+        </div>
+
+        <!-- TAB 3: NOTIFICATIONS -->
+        <div id="tab-notifications" class="tab-panel hidden">
+          <div class="section-head">
+            <div>
+              <h2>🔔 নোটিফিকেশন</h2>
+              <p class="muted">নতুন ফেস ম্যাচ, ফ্রেন্ড রিকোয়েস্ট এবং পাবলিক করার সম্মতি রিকোয়েস্ট এখানে পাবেন।</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="markAllReadBtn">সব পড়া হয়েছে</button>
+          </div>
+          <div id="notificationsList" class="notif-list"></div>
+        </div>
+
+        <!-- TAB 4: PUBLIC FEED -->
+        <div id="tab-feed" class="tab-panel hidden">
+          <div class="section-head">
+            <div>
+              <h2>🌍 পাবলিক ফিড (দুজনের সম্মতিতে প্রকাশিত)</h2>
+              <p class="muted">এখানে শুধুমাত্র সেই ম্যাচগুলোই দেখায় যেগুলো দুজন ইউজারই সম্মতি দিয়ে পাবলিক করেছেন। কোনো ভোটিং নেই—শুধু বন্ধুত্ব ও শুভেচ্ছা।</p>
+            </div>
+          </div>
+          <div id="publicFeedList" class="feed-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Optional Supabase JS CDN (only used if SUPABASE_URL is configured in js/config.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Browser-side AI Face Recognition -->
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
